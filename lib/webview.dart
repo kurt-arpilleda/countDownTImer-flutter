@@ -344,6 +344,37 @@ class _SoftwareWebViewScreenState extends State<SoftwareWebViewScreen> with Widg
     }
   }
 
+  Future<bool> _confirmExit() async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(
+            _currentLanguageFlag == 2 ? "終了確認" : "Confirm Exit",
+          ),
+          content: Text(
+            _currentLanguageFlag == 2
+                ? "アプリを終了しますか？"
+                : "Are you sure you want to close the app?",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(_currentLanguageFlag == 2 ? "キャンセル" : "Cancel"),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(_currentLanguageFlag == 2 ? "終了" : "Exit"),
+            ),
+          ],
+        );
+      },
+    );
+
+    return result ?? false;
+  }
+
   // Function to check if a URL is a download link
   bool _isDownloadableUrl(String url) {
     final mimeType = lookupMimeType(url);
@@ -461,7 +492,7 @@ class _SoftwareWebViewScreenState extends State<SoftwareWebViewScreen> with Widg
       container.appendChild(input);
 
       button = document.createElement('div');
-      button.innerHTML = '𝄃𝄂𝄂𝄀𝄁𝄃';
+      button.innerHTML = '𝄂𝄂𝄀𝄁';
       button.style.cssText = \`
         position: absolute;
         right: 8px;
@@ -622,7 +653,9 @@ class _SoftwareWebViewScreenState extends State<SoftwareWebViewScreen> with Widg
                       size: 25,
                     ),
                   ),
-                  onPressed: () {
+                  onPressed: () async {
+                    final shouldExit = await _confirmExit();
+                    if (!shouldExit) return;
                     if (Platform.isIOS) {
                       exit(0);
                     } else {
